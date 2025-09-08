@@ -48,11 +48,11 @@ COPY nginx/frontend.conf /etc/nginx/conf.d/default.conf
 
 # Copy ecosystem file for PM2
 COPY ecosystem.config.js .
-COPY package*.json ./
-COPY packages/backend/package*.json ./packages/backend/
 
-# Install dependencies
-RUN npm ci
+# Install only backend runtime dependencies (avoid workspace lock mismatch)
+# Use backend package.json as the manifest in the runner image
+COPY packages/backend/package.json ./package.json
+RUN npm install --omit=dev --no-audit --prefer-online
 
 # Copy start script
 COPY ./start.sh /start.sh
