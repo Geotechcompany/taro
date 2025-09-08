@@ -17,6 +17,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { FilesModule } from "./files/files.module";
 import { AutomationsModule } from "./automations/automations.module";
 import { BullModule } from "@nestjs/bull";
+import { Redis } from "ioredis";
 import { NotificationModule } from "./notifications/notification.module";
 import { WatcherModule } from "./watchers/watcher.module";
 import { UserIntegrationModule } from "./user-integrations/user.integration.module";
@@ -33,8 +34,8 @@ import { SocketModule } from "./sockets/socket.module";
         }),
         BullModule.forRootAsync({
             imports: [ConfigModule],
-            useFactory: async (configService: ConfigService) => ({
-                redis: {
+            useFactory: async (configService: ConfigService) => {
+                const redisOptions = {
                     host: configService.get<string>("TW_REDIS_HOST"),
                     port: configService.get<number>("TW_REDIS_PORT"),
                     username:
@@ -46,14 +47,29 @@ import { SocketModule } from "./sockets/socket.module";
                     tls: configService.get<boolean>("TW_REDIS_TLS")
                         ? {}
                         : undefined,
-                    // Be nice to managed Redis providers
-                    lazyConnect: true,
-                    enableOfflineQueue: false,
+                    // Limit retries, allow offline queue to avoid write errors before connect
                     maxRetriesPerRequest: 2,
+                    enableOfflineQueue: true,
                     retryStrategy: (times: number) =>
                         Math.min(times * 1000, 10000),
-                },
-            }),
+                } as const;
+
+                const connections = new Map<string, Redis>();
+
+                return {
+                    createClient: (
+                        type: "client" | "subscriber" | "bclient"
+                    ) => {
+                        if (!connections.has(type)) {
+                            connections.set(
+                                type,
+                                new Redis(redisOptions as any)
+                            );
+                        }
+                        return connections.get(type);
+                    },
+                };
+            },
             inject: [ConfigService],
         }),
         AuthModule,
