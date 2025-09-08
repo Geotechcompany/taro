@@ -20,6 +20,10 @@ export class YjsPersistenceService {
             tls: this.configService.get<boolean>("TW_REDIS_TLS")
                 ? {}
                 : undefined,
+            lazyConnect: true,
+            enableOfflineQueue: false,
+            maxRetriesPerRequest: 2,
+            retryStrategy: (times: number) => Math.min(times * 1000, 10000),
         });
     }
 

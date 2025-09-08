@@ -37,9 +37,21 @@ import { SocketModule } from "./sockets/socket.module";
                 redis: {
                     host: configService.get<string>("TW_REDIS_HOST"),
                     port: configService.get<number>("TW_REDIS_PORT"),
-                    username: configService.get<string>("TW_REDIS_USERNAME") || undefined,
-                    password: configService.get<string>("TW_REDIS_PASSWORD") || undefined,
-                    tls: configService.get<boolean>("TW_REDIS_TLS") ? {} : undefined,
+                    username:
+                        configService.get<string>("TW_REDIS_USERNAME") ||
+                        undefined,
+                    password:
+                        configService.get<string>("TW_REDIS_PASSWORD") ||
+                        undefined,
+                    tls: configService.get<boolean>("TW_REDIS_TLS")
+                        ? {}
+                        : undefined,
+                    // Be nice to managed Redis providers
+                    lazyConnect: true,
+                    enableOfflineQueue: false,
+                    maxRetriesPerRequest: 2,
+                    retryStrategy: (times: number) =>
+                        Math.min(times * 1000, 10000),
                 },
             }),
             inject: [ConfigService],
