@@ -13,6 +13,9 @@ export const validationSchema = Joi.object({
     TW_SECRET_KEY: Joi.string().required(),
     TW_REDIS_HOST: Joi.string().required(),
     TW_REDIS_PORT: Joi.string().required(),
+    TW_REDIS_USERNAME: Joi.string().allow("").optional(),
+    TW_REDIS_PASSWORD: Joi.string().allow("").optional(),
+    TW_REDIS_TLS: Joi.boolean().default(false),
     TW_FILE_STORAGE_TYPE: Joi.string().default("local"),
     TW_CDN_URL: Joi.string().optional(),
 

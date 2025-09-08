@@ -11,6 +11,15 @@ export class YjsPersistenceService {
         this.redis = new Redis({
             host: this.configService.get<string>("TW_REDIS_HOST"),
             port: this.configService.get<number>("TW_REDIS_PORT"),
+            username:
+                this.configService.get<string>("TW_REDIS_USERNAME") ||
+                undefined,
+            password:
+                this.configService.get<string>("TW_REDIS_PASSWORD") ||
+                undefined,
+            tls: this.configService.get<boolean>("TW_REDIS_TLS")
+                ? {}
+                : undefined,
         });
     }
 

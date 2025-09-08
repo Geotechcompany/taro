@@ -35,8 +35,11 @@ import { SocketModule } from "./sockets/socket.module";
             imports: [ConfigModule],
             useFactory: async (configService: ConfigService) => ({
                 redis: {
-                    host: configService.get("TW_REDIS_HOST"),
-                    port: configService.get("TW_REDIS_PORT"),
+                    host: configService.get<string>("TW_REDIS_HOST"),
+                    port: configService.get<number>("TW_REDIS_PORT"),
+                    username: configService.get<string>("TW_REDIS_USERNAME") || undefined,
+                    password: configService.get<string>("TW_REDIS_PASSWORD") || undefined,
+                    tls: configService.get<boolean>("TW_REDIS_TLS") ? {} : undefined,
                 },
             }),
             inject: [ConfigService],
